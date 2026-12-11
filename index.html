@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111210">
+  <title>@Closet — Your closet, on call.</title>
+  <meta name="description" content="Meet your personal stylist in a conversation. An interactive @Closet concept with a sample wardrobe.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="wordmark" href="./" aria-label="Closet home">@Closet<span>®</span></a>
+    <nav aria-label="Demo views"><button class="nav-active" id="messages-tab">Messages</button><button id="closet-tab">Your closet <span>24</span></button></nav>
+    <div class="demo-tag"><span></span> Interactive demo</div>
+  </header>
+  <main class="stage">
+    <section class="intro">
+      <div class="eyebrow">PERSONAL STYLE. PERSONAL CONVERSATION.</div>
+      <h1>Your closet.<br>Just a <em>text</em><br>away.</h1>
+      <p>A little less “nothing to wear.”<br>A little more you, out the door.</p>
+      <div class="try-label">START WITH A PLAN</div>
+      <div class="scenario-list">
+        <button data-prompt="I'm about to go shopping at Eaton, what do I wear?"><span class="scenario-icon">♧</span><span>A day at Eaton Centre<small>Comfortable, but put together</small></span><span class="plus">+</span></button>
+        <button data-prompt="I have a dinner date tonight. What should I wear?"><span class="scenario-icon">✧</span><span>Dinner plans tonight<small>A little something special</small></span><span class="plus">+</span></button>
+        <button data-prompt="I have a client meeting tomorrow. What should I wear?"><span class="scenario-icon">▱</span><span>A meeting to dress for<small>Make a good first impression</small></span><span class="plus">+</span></button>
+      </div>
+      <div class="intro-note"><span>✳</span> Your clothes. New possibilities.</div>
+    </section>
+
+    <section class="phone-wrap" aria-label="Messages demo">
+      <div class="phone">
+        <div class="status-bar"><span id="phone-time">9:41</span><div class="dynamic-island"></div><span class="status-icons">▮▮▮ <svg viewBox="0 0 20 16" aria-hidden="true"><path d="M2 5 Q10 -1 18 5M5 8 Q10 4 15 8M8 11 Q10 9 12 11"/></svg><span class="battery"></span></span></div>
+        <header class="contact-header"><button id="back-button" aria-label="Show demo introduction">‹<span>12</span></button><div class="contact"><div class="contact-avatar">@</div><div>@Closet <span>›</span></div></div><button id="contact-info" aria-label="About this contact">ⓘ</button></header>
+        <div class="thread" id="thread" role="log" aria-live="polite" aria-label="Conversation with Closet"><div class="timestamp">iMessage<br><strong>Today 9:41 AM</strong></div></div>
+        <div class="suggestion-strip" id="suggestions" aria-label="Suggested replies"><button data-reply="No jeans">No jeans</button><button data-reply="Something warmer">Something warmer</button><button data-reply="Make it dressier">Dressier</button></div>
+        <form id="composer" class="composer"><button type="button" id="add-button" aria-label="Browse your closet">+</button><div class="input-wrap"><input id="message-input" autocomplete="off" aria-label="Message Closet" placeholder="iMessage" maxlength="500"><button id="send-button" type="submit" aria-label="Send message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 18V6m-5 5 5-5 5 5"/></svg></button></div></form>
+        <div class="home-indicator"></div>
+      </div>
+      <div class="phone-caption"><span></span> A prototype conversation. No texts sent.</div>
+    </section>
+
+    <aside class="context-panel">
+      <div class="eyebrow">THE LITTLE THINGS, CONSIDERED.</div>
+      <div class="weather-card"><div class="weather-top"><span>TORONTO, ON</span><span class="sample-label">SAMPLE WEATHER</span></div><div class="weather-main"><span class="weather-symbol">☁</span><strong id="temperature">6°</strong><div id="weather-description">Cloudy skies<small>Feels like 3° · Light wind</small></div></div><div class="weather-bottom"><span id="weather-tip">A layer for the walk there.</span><button id="change-weather" aria-label="Change sample weather">Change</button></div></div>
+      <div class="outfit-heading"><h2>In your rotation</h2><span id="outfit-count">4 pieces</span></div>
+      <div class="rotation-grid" id="rotation-grid"></div>
+      <div class="closet-origin"><span>↳</span> Picked from <button id="view-closet">your closet</button>.<br><small>Already yours. Styled for today.</small></div>
+      <div class="saved-state" id="saved-state" hidden>✓ Saved to your outfit journal</div>
+    </aside>
+  </main>
+  <footer class="site-footer"><span>LESS GUESSWORK. MORE GETTING DRESSED.</span><span>@Closet concept <span class="footer-dot">·</span> Sample wardrobe & local demo logic</span><button id="reset-demo">Reset conversation</button></footer>
+
+  <dialog id="closet-dialog"><div class="dialog-header"><div><span class="eyebrow">ALREADY YOURS</span><h2>Your closet <span>24 pieces</span></h2></div><button class="close-dialog" aria-label="Close closet">×</button></div><p class="dialog-description">A sample wardrobe, ready for real-life plans. Outlined pieces are in your current outfit.</p><div class="closet-filters" id="closet-filters"><button class="selected" data-filter="all">All pieces</button><button data-filter="top">Tops</button><button data-filter="bottom">Bottoms</button><button data-filter="outer">Layers</button><button data-filter="shoes">Shoes</button></div><div id="wardrobe-grid" class="wardrobe-grid"></div><div class="dialog-bottom">Illustrated sample pieces · Changes stay in this browser session</div></dialog>
+  <dialog id="info-dialog"><div class="dialog-header"><h2>Meet @Closet</h2><button class="close-dialog" aria-label="Close information">×</button></div><div class="info-avatar">@</div><p>Your personal stylist, one text away.</p><p class="dialog-description">Try a plan, ask for a swap, or style a piece you already own. This prototype uses a sample wardrobe, sample weather, and local rules. It isn't connected to iMessage, your calendar, or the @Closet app.</p><p class="dialog-description">Try “no jeans,” “something warmer,” “those sneakers are dirty,” or “wearing this.” Ask “help” for more ideas.</p></dialog>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
