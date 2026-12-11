@@ -1,4 +1,4 @@
-import {wardrobe,createState,respond,outfitItems} from './engine.mjs';
+import {wardrobe,createState,respond,outfitItems} from './engine.mjs?v=3';
 let state=createState(),busy=false,generation=0,filter='all';
 const $=id=>document.getElementById(id),thread=$('thread'),input=$('message-input');
 function scroll(){thread.scrollTo({top:thread.scrollHeight,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});}

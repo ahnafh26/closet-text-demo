@@ -30,11 +30,17 @@ export const weatherOptions=[{temperature:'6°',description:'Cloudy skies',detai
 function pick(state,category,preferred){return preferred.map(byId).find(x=>x&&!state.excluded.includes(x.id)&&(!state.noJeans||!x.id.includes('jeans'))&&(!state.noSneakers||!['white-sneakers','grey-runners'].includes(x.id)))?.id||wardrobe.find(x=>x.category===category&&!state.excluded.includes(x.id)&&(!state.noJeans||!x.id.includes('jeans'))&&(!state.noSneakers||!['white-sneakers','grey-runners'].includes(x.id)))?.id;}
 export function selectOutfit(state){
  const formal=state.dressy||(!state.casual&&['date','meeting'].includes(state.occasion));
- const warm=state.warmer||state.weather===2;
+ const cold=state.weather===2;
  const rainy=state.weather===1;
  const hot=state.weather===3&&!state.warmer;
- const preferences={top:hot?['white-tee','blue-shirt']:warm?['navy-sweater','brown-knit']:formal?['black-shirt','blue-shirt']:['cream-knit','grey-sweatshirt'],bottom:warm?['charcoal-trousers','black-trousers']:formal||state.noJeans?['black-trousers','charcoal-trousers']:['relaxed-jeans','olive-chinos'],outer:rainy?['rain-jacket','trench']:warm?['wool-coat','puffer']:formal?['blazer','trench']:['trench','denim-jacket'],shoes:rainy||warm?['black-boots','grey-runners']:formal?['loafers','black-boots']:['white-sneakers','grey-runners']};
- state.outfit=['top','bottom',...hot?[]:['outer'],'shoes'].map(cat=>pick(state,cat,preferences[cat])).filter(Boolean);state.saved=false;return state.outfit.map(byId);
+ const warmDay=state.weather===3;
+ const preferences={
+  top:hot?(formal?['blue-shirt','black-shirt']:['white-tee','stripe-tee']):cold||rainy||state.warmer&&!warmDay?['navy-sweater','cream-knit','grey-sweatshirt']:warmDay?['cream-knit','stripe-tee']:formal?['cream-knit','black-shirt','blue-shirt']:['cream-knit','grey-sweatshirt'],
+  bottom:formal||state.noJeans?(cold?['charcoal-trousers','black-trousers']:['black-trousers','cream-trousers']):['relaxed-jeans','olive-chinos'],
+  outer:rainy?['rain-jacket','trench']:cold?(formal?['wool-coat','puffer']:['puffer','wool-coat']):formal?['wool-coat','trench']:['trench','denim-jacket'],
+  shoes:rainy||cold?['black-boots','grey-runners']:formal?['loafers','black-boots']:['white-sneakers','grey-runners']
+ };
+ state.outfit=['top','bottom',...(warmDay?[]:['outer']),'shoes'].map(cat=>pick(state,cat,preferences[cat])).filter(Boolean);state.saved=false;return state.outfit.map(byId);
 }
 export function outfitItems(state){return state.outfit.map(byId).filter(Boolean);}
 function outfitText(state){return outfitItems(state).map(i=>i.name.toLowerCase()).join(', ').replace(/, ([^,]*)$/,' and $1');}
@@ -50,8 +56,13 @@ export function respond(text,state){
  if(newPlan){state.occasion=/dinner|date/.test(t)?'date':/meeting|office|work|interview/.test(t)?'meeting':'shopping';state.dressy=false;state.casual=false;recognized=true;prefix=state.occasion==='date'?'A little dressed up, still very you.':state.occasion==='meeting'?'For your meeting, I’d keep it polished and easy.':'For Eaton Centre, let’s keep it comfortable for walking and put together.';}
  if(/\b(no|not|without|dont want|anything but|skip|hate|avoid)\b.{0,18}\b(jeans|denim)\b/.test(t)){state.noJeans=true;recognized=true;prefix='Absolutely—keeping denim out of this look.';}
  if(/\b(jeans are (fine|okay|ok)|allow jeans|jeans again|want jeans)\b/.test(t)){state.noJeans=false;recognized=true;prefix='Jeans are back in the mix.';}
- if(/\b(warm|warmer|cold|freezing|cozy|cosy)\b/.test(t)){state.warmer=true;recognized=true;prefix='Let’s add some warmth.';}
- if(/\b(cooler|lighter|hot|too warm|less warm)\b/.test(t)){state.warmer=false;state.weather=3;recognized=true;prefix='Lighter layers it is. I’ve switched the sample weather to a warm day.';}
+ const warmOutside=/\b(warm(?:er)?\s+(?:out|outside|today|weather|day)|(?:its|it is|weather is|outside is|getting)\s+(?:really |pretty |so |much )?warm(?:er)?\b|hot\s*(?:out|outside|today)?|summer)\b/.test(t);
+ const coldOutside=/\b(cold(?:er)?\s+(?:out|outside|today)|(?:its|it is|weather is)\s+(?:really |pretty |so )?cold|freezing)\b/.test(t);
+ const lighter=/\b(cooler|lighter|too warm|less warm|less layers|fewer layers|too hot)\b/.test(t);
+ const addWarmth=/\b(warmer|warmth|cozy|cosy|something warm|warm outfit|warm clothes|keep me warm|im cold|i am cold|feel cold|chilly)\b/.test(t);
+ if(warmOutside||lighter){state.warmer=false;state.weather=3;recognized=true;prefix=warmOutside?'Warm out? Let’s lose the coat and keep it light.':'Let’s go lighter.';}
+ else if(coldOutside){state.warmer=false;state.weather=2;recognized=true;prefix='Cold outside—let’s layer up for the trip there.';}
+ else if(addWarmth){state.warmer=true;recognized=true;prefix='Let’s add some warmth.';}
  if(/\b(dressier|smarter|formal|elegant|polished|fancy)\b/.test(t)){state.dressy=true;state.casual=false;recognized=true;prefix='A little more polished. Got it.';}
  if(/\b(casual|relaxed|comfy|comfortable|less formal)\b/.test(t)){state.casual=true;state.dressy=false;recognized=true;prefix='Let’s make it more relaxed.';}
  if(/\b(rain|raining|wet)\b/.test(t)){state.weather=1;recognized=true;prefix='Let’s make the look rain-ready.';}
@@ -65,8 +76,8 @@ export function respond(text,state){
  if(!recognized&&/\b(outfit|what (do|should|can) i wear|style me|pick (me )?(a look|something)|surprise me)\b/.test(t)){recognized=true;prefix='Here’s a look from your closet for today.';}
  if(!recognized)return {text:'I can help with plans and outfit swaps from this sample closet. Try “shopping at Eaton,” “dinner date,” “no jeans,” or “swap my shoes.” If you have a specific piece in mind, use its name from Your closet.'};
  selectOutfit(state);const changes=state.outfit.filter(id=>!old.includes(id));
- if(!newPlan&&!changes.length)return {text:`${prefix} The current look already fits that request. Want to swap a specific piece?`,image:false};
- const why=state.weather===1?'Your rain jacket and boots are the practical picks for wet sidewalks.':state.weather===2||state.warmer?'The wool layer adds warmth for the walk outside.':state.weather===3?'Light pieces for a warm day.':state.occasion==='shopping'?'Comfy for walking, with a layer you can take off indoors.':'The layers work for getting there, with a polished look underneath.';
+ if(!newPlan&&!changes.length&&old.length===state.outfit.length)return {text:`${prefix}\n\nThis look still works: your ${outfitText(state)}.`,image:true};
+ const why=state.weather===1?'A warm top, rain layer, and closed shoes for the wet trip there.':state.weather===2?'Warm layers for outside, easy to take off when you get indoors.':state.weather===3?(state.warmer?'A knit adds a little warmth without a heavy coat.':'No heavy layers for a warm day.'):(state.warmer?'A warmer knit, keeping the rest of your look easy.':state.occasion==='shopping'?'Comfy for walking, with a layer you can take off indoors.':'A polished look with a coat for the trip there.');
  const remembered=state.noJeans&&!/jean|denim/.test(t)?' Still keeping it denim-free.':'';
  return {text:`${prefix}\n\nYour ${outfitText(state)}.\n\n${why}${remembered}`,image:true};
 }
